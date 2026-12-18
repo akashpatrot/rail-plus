@@ -1,4 +1,4 @@
-/* ADDS demo UI. Own palette (teal + amber); no third-party logos or brand assets. */
+/* RAIL+ demo UI. Own palette (teal + amber); no third-party logos or brand assets. */
 :root {
   --ink: #1b2430;
   --muted: #5b6573;
@@ -197,3 +197,8 @@ table.t th { background: #f0f3f6; font-weight: 700; }
 .captcha-img { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
 .flash { animation: flash .6s ease-in-out; }
 @keyframes flash { 50% { filter: brightness(.9); } }
+
+/* "Resume payment" bar: a booking is held and waiting for payment. */
+.resume-bar { background: #fff4d6; border-bottom: 1px solid #f0d58a; }
+.resume-bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 0; }
+.resume-bar .btn { padding: 6px 14px; }

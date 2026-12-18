@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The simulated bank behind the ADDS Pay test gateway. Pure: no database, no clock, no randomness, so a test
+ * The simulated bank behind the RAIL+ Pay test gateway. Pure: no database, no clock, no randomness, so a test
  * value always gives the same answer. Only the published TEST values below are accepted; anything else is
  * refused, so nobody is tempted to type a real card number, UPI ID or bank detail.
  *
@@ -55,7 +55,7 @@ public final class PaymentSimulator {
         BANK_ACTIONS.put("DECLINE", new Rule(Result.DECLINED, "BANK_DECLINED", false));
         BANK_ACTIONS.put("NO_RESPONSE", new Rule(Result.TIMEOUT, "BANK_TIMEOUT", false));
 
-        BANKS.put("ADB", "ADDS Demo Bank");
+        BANKS.put("ADB", "RAIL+ Demo Bank");
         BANKS.put("NWB", "Northwind Test Bank");
         BANKS.put("RVB", "Riverside Sample Bank");
     }

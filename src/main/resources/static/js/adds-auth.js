@@ -1,4 +1,4 @@
-/* ADDS login/register form rules (Step 13b). Loaded by login.html and register.html after adds.js.
+/* RAIL+ login/register form rules (Step 13b). Loaded by login.html and register.html after adds.js.
    The rules copy the server's rules in booking.railway.AuthService EXACTLY (AuthFormRulesParityTest compares
    the patterns and limits below with the Java source). The server stays authoritative: it checks everything
    again, and its 400/409 answers are shown next to the matching field. */

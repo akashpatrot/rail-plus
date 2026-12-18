@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ADDS Pay - Test payment gateway</title>
+<title>RAIL+ Pay - Test payment gateway</title>
 <link rel="stylesheet" href="/css/adds.css">
 <style>
-  /* ADDS Pay: a simulated payment gateway. Its own look, so it feels like leaving the booking site. */
+  /* RAIL+ Pay: a simulated payment gateway. Its own look, so it feels like leaving the booking site. */
   body { background: #eef1f5; }
   .gw-top { background: #1f2a44; color: #fff; }
   .gw-top .wrap { display: flex; align-items: center; gap: 16px; min-height: 56px; flex-wrap: wrap; }
@@ -48,9 +48,9 @@
 </head>
 <body>
 <header class="gw-top"><div class="wrap">
-  <span class="gw-brand">ADDS <span>Pay</span></span>
+  <span class="gw-brand">RAIL+ <span>Pay</span></span>
   <span class="gw-tag">TEST GATEWAY</span>
-  <span class="gw-merchant">Paying <b>ADDS Rail</b></span>
+  <span class="gw-merchant">Paying <b>RAIL+</b></span>
 </div></header>
 
 <main class="wrap">
@@ -115,7 +115,7 @@
         <div class="bank">
           <div class="bank-h"><span id="bank-name">Bank</span><span>Net banking (simulated)</span></div>
           <div class="bank-b">
-            <p><b>ADDS Rail</b> requests <b id="bank-amt">-</b>. Approve this payment?</p>
+            <p><b>RAIL+</b> requests <b id="bank-amt">-</b>. Approve this payment?</p>
             <p class="hint">Pick how the bank should answer.</p>
             <div class="row">
               <button class="btn btn-primary" type="button" data-action="APPROVE">Approve</button>
@@ -248,12 +248,14 @@
     else finish(false, 'This booking can no longer be paid', 'Its state is ' + draft.state + '. No booking was made.');
     return;
   }
+  ADDS.rememberPending(draftId, back, end);
   tick();
   timerId = setInterval(tick, 1000);
 
   /* ---------- results ---------- */
   function success(d) {
     finished = true;
+    ADDS.forgetPending();
     clearInterval(timerId);
     const pay = d.payment || {};
     show('result');
@@ -261,7 +263,7 @@
       '<p>' + ADDS.money(pay.amount || f.total) + (pay.instrument ? ' paid with ' + ADDS.esc(pay.instrument) : '') + '</p>' +
       (pay.txnId ? '<p class="hint">Transaction ID <b class="mono">' + ADDS.esc(pay.txnId) + '</b></p>' : '') +
       '<div class="okbox">Booking confirmed. PNR <b>' + ADDS.esc(d.pnr) + '</b></div>' +
-      '<p class="hint mt">Returning to ADDS in <span id="count">5</span> s... <a href="/bookings.html?pnr=' + encodeURIComponent(d.pnr) + '">Go now</a></p>';
+      '<p class="hint mt">Returning to RAIL+ in <span id="count">5</span> s... <a href="/bookings.html?pnr=' + encodeURIComponent(d.pnr) + '">Go now</a></p>';
     let n = 5;
     const t = setInterval(() => {
       n -= 1;
@@ -271,11 +273,12 @@
   }
   function finish(ok, title, text, extra) {
     finished = true;
+    ADDS.forgetPending();
     clearInterval(timerId);
     show('result');
     $('result').innerHTML = '<div class="big-bad" aria-hidden="true">!</div><h2 style="margin:0">' + ADDS.esc(title) + '</h2>' +
       '<p>' + ADDS.esc(text) + '</p>' + (extra || '') +
-      '<div class="row mt" style="justify-content:center"><a class="btn btn-primary" href="' + ADDS.esc(back) + '">Back to ADDS</a></div>';
+      '<div class="row mt" style="justify-content:center"><a class="btn btn-primary" href="' + ADDS.esc(back) + '">Back to RAIL+</a></div>';
   }
   function payError(text) {
     $('pay-err').hidden = false;
@@ -363,9 +366,19 @@
     if (!/^\d{6}$/.test(otp)) { $('otp-msg').innerHTML = '<div class="err">Enter the 6-digit OTP.</div>'; return; }
     send(Object.assign({}, pending, { otp }));
   });
+  /* Cancel does not give up the booking: the berths stay held until the timer ends, so the user can
+     try again here, or leave and come back through the "Resume payment" bar that every page shows. */
   $('cancel').addEventListener('click', e => {
     e.preventDefault();
-    if (confirm('Cancel this payment? No booking will be made; the held berths are released when the hold ends.')) location.href = back;
+    if (!confirm('Cancel this payment? Your berths stay held until the timer ends, so you can still pay.')) return;
+    show('result');
+    $('result').innerHTML = '<div class="big-bad" aria-hidden="true">!</div><h2 style="margin:0">Payment cancelled</h2>' +
+      '<p>No money moved. Your berths are still held until the timer runs out, so you can try again.</p>' +
+      '<div class="row mt" style="justify-content:center">' +
+      '<button class="btn btn-primary" type="button" id="retry">Try again</button>' +
+      '<a class="btn btn-ghost" href="' + ADDS.esc(back) + '">Leave for now</a></div>' +
+      '<p class="hint mt">If you leave, use "Resume payment" at the top of any page before the timer ends.</p>';
+    $('retry').addEventListener('click', () => { $('pay-err').hidden = true; show('choose'); });
   });
 })();
 </script>

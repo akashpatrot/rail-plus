@@ -51,7 +51,7 @@ class PaymentSimulatorTest {
     void netBankingButtons(String action, Result result) {
         Decision d = PaymentSimulator.decide("NETBANKING", null, null, "adb", action);
         assertEquals(result, d.result());
-        assertEquals("ADDS Demo Bank", d.instrument());
+        assertEquals("RAIL+ Demo Bank", d.instrument());
         assertFalse(d.otpRequired());
     }
 

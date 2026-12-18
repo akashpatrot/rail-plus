@@ -1,4 +1,4 @@
-/* ADDS shared front-end helpers: API calls, header/footer, login redirect, formatting. Vanilla JS. */
+/* RAIL+ shared front-end helpers: API calls, header/footer, login redirect, formatting. Vanilla JS. */
 'use strict';
 
 const ADDS = (() => {
@@ -13,7 +13,7 @@ const ADDS = (() => {
   };
   const BERTH_NAMES = { LB: 'Lower', MB: 'Middle', UB: 'Upper', SL: 'Side Lower', SU: 'Side Upper',
     WS: 'Window', MS: 'Middle', AS: 'Aisle', NONE: 'No Preference' };
-  const FOOTER = 'ADDS is a student project with synthetic data. Payments, Aadhaar and OTP are simulated.';
+  const FOOTER = 'RAIL+ is a student project with synthetic data. Payments, Aadhaar and OTP are simulated.';
 
   let me = null;
   let serverOffsetMs = 0;
@@ -81,8 +81,8 @@ const ADDS = (() => {
     const head = document.createElement('div');
     head.innerHTML =
       '<header class="topbar"><div class="wrap">' +
-      '<a class="logo" href="/index.html" aria-label="ADDS home"><span class="logo-mark" aria-hidden="true">ADDS</span>' +
-      '<span>ADDS</span></a>' +
+      '<a class="logo" href="/index.html" aria-label="RAIL+ home"><span class="logo-mark" aria-hidden="true">RAIL+</span>' +
+      '<span>RAIL+</span></a>' +
       '<span class="clock" id="adds-clock" title="Server time (Asia/Kolkata)"></span>' +
       '<nav class="nav" aria-label="Main">' +
       '<a href="/index.html" data-k="home">Trains</a>' +
@@ -112,7 +112,48 @@ const ADDS = (() => {
     });
     tickClock();
     setInterval(tickClock, 1000);
-    return refreshMe();
+    return refreshMe().then(u => { if (u) resumeBar(); return u; });
+  }
+
+  /* A booking waiting for payment. The gateway remembers it here (this browser only); every page then shows
+     a "Resume payment" bar until the berth hold ends, so cancelling or leaving the gateway is not final. */
+  const PENDING_KEY = 'addsPendingPayment';
+  function rememberPending(draftId, back, untilMs) {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify({ draftId, back, until: untilMs })); } catch (e) { /* storage off */ }
+  }
+  function forgetPending() {
+    try { localStorage.removeItem(PENDING_KEY); } catch (e) { /* storage off */ }
+  }
+  function readPending() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+      if (p && p.draftId && p.until > Date.now()) return p;
+    } catch (e) { /* bad value or storage off */ }
+    forgetPending();
+    return null;
+  }
+  async function resumeBar() {
+    const p = readPending();
+    if (!p) return;
+    const r = await api('GET', '/api/reservations/drafts/' + encodeURIComponent(p.draftId));
+    if (!r.ok || r.data.state !== 'PENDING' || !(r.data.secondsLeft > 0)) { forgetPending(); return; }
+    const until = Date.now() + r.data.secondsLeft * 1000;
+    const bar = document.createElement('div');
+    bar.className = 'resume-bar';
+    bar.setAttribute('role', 'status');
+    const href = '/gateway.html?' + new URLSearchParams({ draft: p.draftId, back: safeNext(p.back) || '/index.html' });
+    bar.innerHTML = '<div class="wrap"><span>Booking waiting for payment: ' + esc(r.data.trainName || '') +
+      '. Berths held for <b class="resume-left">--:--</b></span><a class="btn btn-primary" href="' + esc(href) + '">Resume payment</a></div>';
+    const header = document.querySelector('header.topbar');
+    if (header) header.after(bar); else document.body.prepend(bar);
+    let t = null;
+    const tick = () => {
+      const left = Math.max(0, Math.round((until - Date.now()) / 1000));
+      bar.querySelector('.resume-left').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+      if (left === 0) { clearInterval(t); bar.remove(); forgetPending(); }
+    };
+    tick();
+    t = setInterval(tick, 1000);
   }
 
   function setServerTime(v) {
@@ -190,5 +231,5 @@ const ADDS = (() => {
 
   return { CLASS_NAMES, CLASS_ORDER, BERTHS, BERTH_NAMES, FOOTER, esc, api, key, money, time, day, longDay, stamp, dur, iso,
     params, errText, showError, chrome, setServerTime, requireLogin, goLogin, loginUrl, safeNext, stationInput, code,
-    get me() { return me; }, refreshMe };
+    get me() { return me; }, refreshMe, rememberPending, forgetPending };
 })();

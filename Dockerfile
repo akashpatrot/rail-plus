@@ -1,4 +1,4 @@
-# ADDS on a cloud host (Render). Build: Maven + JDK 21. Run: JRE 21 only.
+# RAIL+ on a cloud host (Render). Build: Maven + JDK 21. Run: JRE 21 only.
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .

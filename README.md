@@ -1,14 +1,14 @@
-# ADDS - railway ticket reservation demo
+# RAIL+ - railway ticket reservation demo
 
 Team 2, KLE Technological University, Foundation Integration Course mini project.
 
-> **ADDS is a student demonstration project. Payments are simulated. No real tickets are issued.**
-> ADDS is not affiliated with any railway or ticketing operator. Trains, timetables, fares and berths are
+> **RAIL+ is a student demonstration project. Payments are simulated. No real tickets are issued.**
+> RAIL+ is not affiliated with any railway or ticketing operator. Trains, timetables, fares and berths are
 > synthetic. Aadhaar verification and OTP are simulated: no Aadhaar number is ever asked for or stored.
 
-ADDS is a railway reservation website with only two quotas, **GENERAL** and **TATKAL**. It is built on top of an
+RAIL+ is a railway reservation website with only two quotas, **GENERAL** and **TATKAL**. It is built on top of an
 earlier concurrency engine (Java 21, JDBC, PostgreSQL 17) that showed a double-booking defect under concurrent
-load and then fixed it with a hold, a transaction and a partial unique index. ADDS adds a railway domain,
+load and then fixed it with a hold, a transaction and a partial unique index. RAIL+ adds a railway domain,
 a Spring Boot web layer, a plain HTML/JS frontend and a 10,000-user load test, without changing the engine.
 
 Contents: [Run it](#run-it) - [Demo accounts](#demo-accounts) - [Architecture](#architecture) -
@@ -21,7 +21,7 @@ Contents: [Run it](#run-it) - [Demo accounts](#demo-accounts) - [Architecture](#
 Needs JDK 21, Maven 3.9+, PostgreSQL 17, Git. Commands are for Windows PowerShell 5.1.
 
 1. **Databases.** A database administrator creates the role `booking_app` and three databases owned by it:
-   `bookingdb` (the original engine evidence), `addsdb` (ADDS app data) and `addsdb_test` (scratch copy for
+   `bookingdb` (the original engine evidence), `addsdb` (RAIL+ app data) and `addsdb_test` (scratch copy for
    destructive tests and load tests).
 2. **Credentials** come only from environment variables, never from source code:
 
@@ -120,9 +120,9 @@ The guarantees carried over from the engine:
 - **SQLState mapping**: 23505 is a duplicate (409). 40P01 and 55P03 are retried a bounded number of times,
   then the answer is 503. A pool timeout is also 503.
 
-What ADDS adds on top:
+What RAIL+ adds on top:
 
-- **Booking flow.** A hold creates a draft with a 300 s expiry. The user pays on **ADDS Pay**, a simulated
+- **Booking flow.** A hold creates a draft with a 300 s expiry. The user pays on **RAIL+ Pay**, a simulated
   payment gateway (`gateway.html`), with UPI, a card or net banking. Only published test values work, so no real
   details are ever typed:
 
@@ -243,7 +243,7 @@ and a RESULT line.
 
 ## Test-case table
 
-Machine for all ADDS runs: Windows 11, 12 logical CPUs, OpenJDK 21.0.13, PostgreSQL 17.11, one laptop.
+Machine for all RAIL+ runs: Windows 11, 12 logical CPUs, OpenJDK 21.0.13, PostgreSQL 17.11, one laptop.
 The Scenario 1 evidence is from the team's first laptop (Java 21.0.12.1).
 
 **Engine regression (bookingdb, unchanged; scenario numbers are fixed)**
@@ -262,7 +262,7 @@ The Scenario 1 evidence is from the team's first laptop (Java 21.0.12.1).
 | 9 | Atomicity (forced 23503) | slot AVAILABLE, 0 bookings | as expected | scenario9-atomicity-20261101-115129.log | PASS |
 | - | CancelTest, ModifyTest | as specified | as expected | cancel-test-20261101-113440.log, modify-test-20261101-114237.log | PASS |
 
-**ADDS railway scenarios (addsdb_test)**
+**RAIL+ railway scenarios (addsdb_test)**
 
 | ID | Scenario | Expected | Actual | Evidence | Result |
 |---|---|---|---|---|---|
@@ -277,7 +277,7 @@ The Scenario 1 evidence is from the team's first laptop (Java 21.0.12.1).
 | R18 | Load test 100 / 1000 / 10000 | measured counts only | see next section | r18-load-*.log | invariant 0 and other 0 in all 5 runs |
 | R19 | Refund slabs and Tatkal no refund (pure) | exact values | 14 unit tests | RefundCalculatorTest | PASS |
 | R20 | Chosen-berth race: two users pick the same berth at the same instant, 20 rounds; plus 10 rounds of overlapping 2-berth sets | exactly one winner, other 409 SEAT_TAKEN with no partial hold, invariant 0 | 30 of 30 rounds; 4 winners paid; invariant 0 | r20-seat-race-20261201-163133.log | PASS |
-| R21 | ADDS Pay test gateway: decline then retry, 3 failed attempts, 3 wrong OTPs, bank timeout, net banking, slow bank, replayed decline, legacy outcomes | decline keeps the hold; limits close the draft with no booking; one payments row per attempt; SUCCESS row tied to the PNR | 8 of 8 in a cloud test run (PostgreSQL 16, 17 Dec 2026) | R21PaymentGatewayTest | PASS (still to be re-run on this laptop) |
+| R21 | RAIL+ Pay test gateway: decline then retry, 3 failed attempts, 3 wrong OTPs, bank timeout, net banking, slow bank, replayed decline, legacy outcomes | decline keeps the hold; limits close the draft with no booking; one payments row per attempt; SUCCESS row tied to the PNR | 8 of 8 in a cloud test run (PostgreSQL 16, 17 Dec 2026) | R21PaymentGatewayTest | PASS (still to be re-run on this laptop) |
 | Seats | Chosen berths: 400 for a berth of another quota/class/run or a bad shape, 409 + no partial hold when one berth of the set is taken, booked in passenger order | as stated | 6 integration tests + 5 unit tests | SeatSelectionTest, BookingValidatorTest | PASS |
 | Login | Lockout (5, correct password refused while locked, ends after expiry), IP rate limit, 30-min IP block after 10 failures, progressive delay, CAPTCHA (required after 3; wrong, expired, reused, other-IP refused), 24 h block on spraying / velocity (loopback exempt), manual block, blocked attempts not counted, unknown emails like real ones, admin-only unblock, registration limit | as stated | 16 integration tests; curl probes part 1: 53 PASS, part 2 (lockout with two CAPTCHAs read from the picture): 10 PASS | LoginProtectionServiceTest, loginprot-curl-probes-20261217-223228.log | PASS |
 | Repeat | R11, R12 (200 users), R13, R15, R16, 100 times each, reset before every iteration | 100 of 100 | 100 of 100 for each; invariant 0 in 100 of 100 iterations | repeat-runner-100-20261201-140842.log | PASS (**measured**) |
@@ -320,11 +320,11 @@ measurements, not benchmarks.
 | Fares | Synthetic | Demo formula in `config_rules`, not an official fare |
 | Users (demo1-5, 10,000 load users) | Synthetic | `.invalid` email domain |
 | Booking rules (window, limits, refund slabs, Tatkal charges) | Demo configuration | `config_rules`; 38 of 54 marked `needs_verify` |
-| Payment, Aadhaar, OTP | Simulated | No money moves, no Aadhaar data, OTP is always 123456. ADDS Pay accepts only published test UPI IDs and card numbers; only the last 4 digits of a test card are stored. The 3 banks are fictional. |
+| Payment, Aadhaar, OTP | Simulated | No money moves, no Aadhaar data, OTP is always 123456. RAIL+ Pay accepts only published test UPI IDs and card numbers; only the last 4 digits of a test card are stored. The 3 banks are fictional. |
 
 ## Disclosures and limitations
 
-- This is a demo. Every page carries a one-line footer: "ADDS is a student project with synthetic data. Payments,
+- This is a demo. Every page carries a one-line footer: "RAIL+ is a student project with synthetic data. Payments,
   Aadhaar and OTP are simulated." The payment, Aadhaar-verify and OTP screens say "Simulated. Do not enter real
   card, bank, Aadhaar or phone details." The ticket card says "Not a valid travel document" (the API still returns
   the notice "DEMO - not a valid travel document"). The yellow top-of-page demo banner, the "Railway reservation

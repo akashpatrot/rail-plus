@@ -12,7 +12,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * R21: the ADDS Pay test gateway on addsdb_test. A decline keeps the hold so the user can retry with another
+ * R21: the RAIL+ Pay test gateway on addsdb_test. A decline keeps the hold so the user can retry with another
  * method; the third failed attempt, a bank timeout or three wrong OTPs close the draft with no booking; every
  * attempt that reached the simulated bank is one payments row, and a successful one is tied to the PNR.
  */
